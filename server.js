@@ -1,10 +1,19 @@
 const express = require('express');
+const path = require('path');
 const cors = require('cors');
 const app = express();
 const PORT = process.env.PORT || 3001;
 
 app.use(cors());
 app.use(express.json());
+
+// Página do site: entrega o index.html (antes o servidor só tinha as rotas
+// /api, por isso a Vercel mostrava "Cannot GET /"). Na Vercel o arquivo
+// public/index.html também é servido direto pela CDN.
+app.use(express.static(path.join(__dirname, 'public')));
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
 
 // Base de dados simulada de eventos atualizada e exclusiva
 let eventos = [
@@ -53,6 +62,10 @@ app.post('/api/pedidos', (req, res) => {
   res.status(201).json(pedido);
 });
 
-app.listen(PORT, () => {
-  console.log(`Servidor Node.js rodando na porta ${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Servidor Node.js rodando na porta ${PORT}`);
+  });
+}
+
+module.exports = app;
